@@ -1,0 +1,27 @@
+# Paste into TrueNAS SCALE: Apps → Discover Apps → ⋮ → Install via YAML
+# Replace YOUR-GITHUB-USERNAME, the dataset path, and the placeholder secrets.
+services:
+  launchpad:
+    image: ghcr.io/YOUR-GITHUB-USERNAME/launchpad:latest
+    container_name: launchpad
+    restart: unless-stopped
+    user: "568:568"            # TrueNAS "apps" user; must own the data folder
+    ports:
+      - "8090:8090"
+    volumes:
+      - /mnt/POOL/apps/launchpad:/pb_data
+    environment:
+      TZ: America/Chicago
+      # PocketBase dashboard (/_/) login. Kept in sync on every start.
+      PB_SUPERUSER_EMAIL: "superuser@example.org"
+      PB_SUPERUSER_PASSWORD: "change-me-to-a-long-password"
+      # First Launchpad admin (created on first start only; ignored afterwards).
+      LP_ADMIN_EMAIL: "you@example.org"
+      LP_ADMIN_PASSWORD: "change-me-too-10plus-chars"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
