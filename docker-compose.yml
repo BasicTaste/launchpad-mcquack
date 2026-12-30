@@ -1,5 +1,3 @@
-# Paste into TrueNAS SCALE: Apps → Discover Apps → ⋮ → Install via YAML
-# Replace YOUR-GITHUB-USERNAME, the dataset path, and the placeholder secrets.
 services:
   launchpad:
     image: ghcr.io/YOUR-GITHUB-USERNAME/launchpad:latest
