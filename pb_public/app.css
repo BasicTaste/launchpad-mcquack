@@ -165,6 +165,8 @@ svg.icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-w
 .tile:hover .art, .tile:focus-visible .art { transform: translateY(-3px); box-shadow: 0 14px 28px #000a; }
 .art img { width: 78%; height: 78%; object-fit: contain; }
 .art.cover img { width: 100%; height: 100%; object-fit: cover; }
+.art.image-bg-white { background: #fff; }
+.art.image-bg-black { background: #000; }
 .art.mono { background: linear-gradient(145deg, var(--mono, #475569), #0b0b0d 140%); }
 .art.mono .letter { font-size: 54px; font-weight: 800; color: #fff; text-shadow: 0 4px 16px #0006; }
 .art.folder { background: linear-gradient(145deg, #34343c, #1d1d22); }
@@ -265,6 +267,7 @@ svg.icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-w
 .thumb-picker { display: flex; align-items: center; gap: 14px; }
 .thumb-preview { width: 84px; height: 84px; border-radius: 10px; background: #fff; display: grid; place-items: center; overflow: hidden; flex: none; color: #6b7280; font-size: 12px; }
 .thumb-preview img { max-width: 90%; max-height: 90%; object-fit: contain; }
+.thumb-preview.black { background: #000; color: #d1d5db; }
 .thumb-actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 
 /* ------------------------------------------------------------- modals */
