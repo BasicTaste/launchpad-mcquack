@@ -642,7 +642,10 @@
 
   // ================================================================= tiles
   function linkArt(l) {
-    if (l.thumbnail) return h('div', { class: 'art' }, thumbImg('links', l));
+    if (l.thumbnail) {
+      const art = h('div', { class: `art image-bg-${l.image_background === 'black' ? 'black' : 'white'}` }, thumbImg('links', l));
+      return art;
+    }
     const art = h('div', { class: 'art mono' }, h('span', { class: 'letter', 'aria-hidden': 'true' },
       (String(l.title).match(/[\p{L}\p{N}]/u) || ['?'])[0].toUpperCase()));
     art.style.setProperty('--mono', hashColor(l.title));
@@ -727,7 +730,9 @@
     }
     container.addEventListener('dragstart', (e) => {
       const t = e.target.closest && e.target.closest('[data-sort-id]');
-      if (!t || t.parentElement !== container || t !== e.target) return;
+      // A link tile is draggable as a wrapper, but dragstart can originate from
+      // the tile's anchor or image. Accept any descendant of the direct item.
+      if (!t || t.parentElement !== container) return;
       dragEl = t;
       t.classList.add('dragging');
       e.dataTransfer.effectAllowed = 'move';
@@ -996,7 +1001,7 @@
     });
   }
 
-  function thumbPicker(coll, rec) {
+  function thumbPicker(coll, rec, background) {
     const state = { file: null, remove: false, objUrl: '' };
     const preview = h('div', { class: 'thumb-preview' });
     const input = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif', class: 'sr-only', tabindex: '-1', 'aria-hidden': 'true' });
@@ -1004,6 +1009,7 @@
     const remove = h('button', { class: 'btn small ghost', type: 'button' }, icon('trash'), 'Remove image');
     function show() {
       clear(preview);
+      preview.classList.toggle('black', background && background() === 'black');
       if (state.objUrl) URL.revokeObjectURL(state.objUrl);
       state.objUrl = '';
       if (state.file) {
@@ -1035,6 +1041,7 @@
         if (state.file) fd.append('thumbnail', state.file);
         else if (state.remove) fd.append('thumbnail', '');
       },
+      refresh: show,
     };
   }
 
@@ -1060,7 +1067,11 @@
     const url = h('input', { type: 'text', inputmode: 'url', maxlength: '2048', placeholder: 'https://', value: link ? link.url : '' });
     const folder = folderSelect(link ? link.folder : folderId, null, false);
     const same = h('input', { type: 'checkbox', checked: !!(link && link.same_tab) });
-    const picker = thumbPicker('links', link);
+    const imageBackground = h('select', null,
+      h('option', { value: 'white', selected: !link || link.image_background !== 'black' }, 'White'),
+      h('option', { value: 'black', selected: !!(link && link.image_background === 'black') }, 'Black'));
+    const picker = thumbPicker('links', link, () => imageBackground.value);
+    imageBackground.addEventListener('change', () => picker.refresh());
 
     const actions = [];
     if (!isNew) {
@@ -1084,6 +1095,7 @@
       fd.append('url', u);
       fd.append('folder', folder.value);
       fd.append('same_tab', same.checked ? 'true' : 'false');
+      fd.append('image_background', imageBackground.value);
       if (isNew || folder.value !== link.folder) fd.append('sort', String(nextSort(linksIn.get(folder.value))));
       picker.apply(fd);
       if (isNew) await api.create('links', fd); else await api.update('links', link.id, fd);
@@ -1098,6 +1110,7 @@
         field('Name', title, 'Leave blank to use the site address.'),
         field('Show in', folder),
         check('Open in the same tab', same),
+        field('Image background', imageBackground, 'Used behind the link image on its tile.'),
         picker.el,
       ],
       actions,
